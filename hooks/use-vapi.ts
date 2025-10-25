@@ -192,7 +192,11 @@ export const useVapi = ({ apiKey, assistantId }: UseVapiProps): UseVapiReturn =>
     // Cleanup on unmount
     return () => {
       if (vapiRef.current) {
-        vapiRef.current.stop().catch(console.error);
+        try {
+          vapiRef.current.stop();
+        } catch (error) {
+          console.error(error);
+        }
         vapiRef.current = null;
       }
       isInitializedRef.current = false;

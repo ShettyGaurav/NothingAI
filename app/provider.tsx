@@ -28,10 +28,10 @@ function Provider({
 
     useEffect(() => {
         // Only create user after component is mounted and user is loaded
-        if (mounted && isLoaded && user && getToken) {
+        if (mounted && isLoaded && user) {
             CreateNewUser();
         }
-    }, [user, isLoaded, mounted, getToken]);
+    }, [user, isLoaded, mounted]);
 
     const CreateNewUser = async () => {
         try {

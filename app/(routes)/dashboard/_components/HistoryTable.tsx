@@ -49,7 +49,7 @@ function HistoryTable({ historyList }: Props) {
                         <TableRow key={index}>
                             {/* Doctor specialty */}
                             <TableCell className="font-medium">
-                                {record.selectedDoctor.specialist}
+                                {record.selectedDoctor?.specialist || 'General Physician'}
                             </TableCell>
 
                             {/* Session notes or symptoms */}

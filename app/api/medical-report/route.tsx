@@ -35,7 +35,10 @@ Only include valid fields. Respond with nothing else.`;
 
 export async function POST(request: NextRequest) {
     try {
-        const { sessionId, sessionDetail, messages } = await request.json();
+        const body = await request.json();
+        const { sessionId, sessionDetail, messages } = body;
+        
+        console.log('Report generation request:', { sessionId, sessionDetail, messagesCount: messages?.length });
 
         // Create user input for the AI
         const userInput = `AI Doctor Agent Info: ${JSON.stringify(sessionDetail)}, Conversation: ${JSON.stringify(messages)}`;
@@ -45,18 +48,20 @@ export async function POST(request: NextRequest) {
             agent: sessionDetail?.selectedDoctor?.specialist + " AI" || "General Physician AI",
             user: "Anonymous",
             timestamp: new Date().toISOString(),
-            chiefComplaint: messages.length > 0 ? 
-                `Patient discussed: ${messages.find(m => m.role === 'user')?.text?.substring(0, 100) || 'health concerns'}` : 
-                "User did not clarify the main complaint",
-            summary: messages.length > 2 ? 
+            chiefComplaint: (messages && messages.length > 0) ? 
+                `Patient discussed: ${messages.find((m: any) => m.role === 'user')?.text?.substring(0, 100) || sessionDetail?.notes || 'health concerns'}` : 
+                sessionDetail?.notes || "User did not clarify the main complaint",
+            summary: (messages && messages.length > 0) ? 
                 `Patient consulted with ${sessionDetail?.selectedDoctor?.specialist || 'AI doctor'} regarding health concerns. Conversation included ${messages.length} exchanges. AI provided appropriate medical guidance.` :
-                "Brief consultation with limited information provided by user",
-            symptoms: messages.filter(m => m.role === 'user').map(m => 
-                m.text.toLowerCase().includes('pain') ? 'pain' :
-                m.text.toLowerCase().includes('headache') ? 'headache' :
-                m.text.toLowerCase().includes('fever') ? 'fever' :
-                'general discomfort'
-            ).slice(0, 3),
+                `Patient consultation session created with ${sessionDetail?.selectedDoctor?.specialist || 'AI doctor'}. Initial concern: ${sessionDetail?.notes || 'General health inquiry'}.`,
+            symptoms: (messages && messages.length > 0) ? 
+                messages.filter((m: any) => m.role === 'user').map((m: any) => 
+                    m.text.toLowerCase().includes('pain') ? 'pain' :
+                    m.text.toLowerCase().includes('headache') ? 'headache' :
+                    m.text.toLowerCase().includes('fever') ? 'fever' :
+                    'general discomfort'
+                ).slice(0, 3) : 
+                sessionDetail?.notes ? [sessionDetail.notes.substring(0, 50)] : ['General health concern'],
             duration: "Duration not specified by user",
             severity: "Severity not specified",
             medicationsMentioned: [],

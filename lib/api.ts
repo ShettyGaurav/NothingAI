@@ -7,9 +7,9 @@ declare global {
   }
 }
 
-// Create axios instance for Laravel backend
+// Create axios instance for Next.js API routes
 const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_BASE_URL || 'http://127.0.0.1:8000/api',
+  baseURL: process.env.NEXT_PUBLIC_API_BASE_URL || '/api',
   headers: {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
@@ -19,14 +19,13 @@ const api = axios.create({
 // Function to create authenticated API instance
 export const createAuthenticatedApi = (getToken: () => Promise<string | null>) => {
   const authenticatedApi = axios.create({
-    baseURL: process.env.NEXT_PUBLIC_API_BASE_URL || 'http://127.0.0.1:8000/api',
+    baseURL: process.env.NEXT_PUBLIC_API_BASE_URL || '/api',
     headers: {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
     },
   });
 
-  // Request interceptor to add Clerk JWT token
   authenticatedApi.interceptors.request.use(
     async (config) => {
       try {
